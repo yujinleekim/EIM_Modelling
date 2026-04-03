@@ -45,9 +45,9 @@ Exp_elec = cp.Variable(Horizon)  # Electricity export from the grid for every ti
 
 # Parameter definitions
 # ---------------------
-price_gas = XXX  # Natural gas price [CHF, EUR, USD/kWh]
+price_gas = 0.123  # Natural gas price [CHF, EUR, USD/kWh] (Source: https://www.globalpetrolprices.com/Switzerland/)
 esc_gas = XXX  # Escalation rate per year for natural gas price
-price_elec = XXX  # Grid electricity price [CHF, EUR, USD/kWh]
+price_elec = 0.237  # Grid electricity price [CHF, EUR, USD/kWh] (Source: https://www.globalpetrolprices.com/Switzerland/)
 esc_elec = XXX  # Escalation rate per year for electricity price
 exp_price_elec = XXX  # Feed-in tariff for exported electricity [CHF, EUR, USD/kWh]
 esc_elec_exp = XXX  # Escalation rate per year for feed-in tariff for exported electricity [%]
@@ -63,8 +63,8 @@ grid_con = [Imp_elec >= 0, Imp_gas >= 0, Exp_elec >= 0]
 
 # Parameter definitions
 # ---------------------
-eff_gb = XXX  # Conversion efficiency of gas boiler
-cost_gb = XXX  # Investment cost for gas boiler [CHF, EUR, USD/kW]
+eff_gb = 0.9  # Conversion efficiency of gas boiler (From Appendix of the assignment description)
+cost_gb = 110  # Investment cost for gas boiler [CHF, EUR, USD/kW]  (From Appendix of the assignment description)
 
 # Capacity variable
 # ------------------
@@ -183,12 +183,12 @@ for t in np.arange(0, 8760):
 
 # Definitions
 # -----------
-self_dis_ts = XXX  # Self-discharging losses of thermal storage tank
-ch_eff_ts = XXX  # Charging efficiency of thermal storage tank
-dis_eff_ts = XXX  # Discharging efficiency of thermal storage tank
-max_ch_ts = XXX  # Maximum charging rate of thermal storage tank (given as percentage of tank capacity)
-max_dis_ts = XXX  # Maximum discharging rate of thermal storage tank
-cost_ts = XXX  # Investment cost for thermal storage tank [CHF, EUR, USD/kWh]
+self_dis_ts = 0.01  # Self-discharging losses of thermal storage tank (from Appendix in the provided PDF)
+ch_eff_ts = 0.90  # Charging efficiency of thermal storage tank (from Appendix in the provided PDF)
+dis_eff_ts = 0.90  # Discharging efficiency of thermal storage tank (from Appendix in the provided PDF)
+max_ch_ts = 0.25  # Maximum charging rate of thermal storage tank (given as percentage of tank capacity) (from Appendix in the provided PDF)
+max_dis_ts = 0.25  # Maximum discharging rate of thermal storage tank (from Appendix in the provided PDF)
+cost_ts = 30  # Investment cost for thermal storage tank [CHF, EUR, USD/kWh] (from Appendix in the provided PDF)
 
 # Capacity variables
 # ------------------
