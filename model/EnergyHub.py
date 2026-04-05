@@ -45,12 +45,12 @@ Exp_elec = cp.Variable(Horizon)  # Electricity export from the grid for every ti
 
 # Parameter definitions
 # ---------------------
-price_gas = 0.123  # Natural gas price [CHF, EUR, USD/kWh] (Source: https://www.globalpetrolprices.com/Switzerland/)
-esc_gas = XXX  # Escalation rate per year for natural gas price
-price_elec = 0.237  # Grid electricity price [CHF, EUR, USD/kWh] (Source: https://www.globalpetrolprices.com/Switzerland/)
-esc_elec = XXX  # Escalation rate per year for electricity price
-exp_price_elec = XXX  # Feed-in tariff for exported electricity [CHF, EUR, USD/kWh]
-esc_elec_exp = XXX  # Escalation rate per year for feed-in tariff for exported electricity [%]
+price_gas = 0.123  # Natural gas price [CHF/kWh] (Source: https://www.globalpetrolprices.com/Switzerland/)
+esc_gas = 0.06  # Escalation rate per year for natural gas price. Calculated from the prices in march of 2020 and march of 2026 in "Price index gas final consumption" graph from Swiss Federal Office of Energy: https://energiedashboard.admin.ch/preise/gas 
+price_elec = 0.237  # Grid electricity price [CHF/kWh] (Source: https://www.globalpetrolprices.com/Switzerland/)
+esc_elec = 0.046  # Escalation rate per year for electricity price. Calculated from the prices in march of 2020 and march of 2026 in "Price index electricity final consumption" graph from Swiss Federal Office of Energy: https://energiedashboard.admin.ch/preise/strom
+exp_price_elec = 0.0832  # Feed-in tariff for exported electricity [CHF/kWh]. Calculated as the average between the quarterly PV and wind feed-in tariff in 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
+esc_elec_exp = 0.0415  # Escalation rate per year for feed-in tariff for exported electricity [%]. Calculated from the annual average PV feed-in tariffs in 2018 and 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
 co2_gas = XXX  # Natural gas emission factor [kgCO2/kWh]
 co2_elec = XXX  # Electricity emission factor [kgCO2/kWh]
 
