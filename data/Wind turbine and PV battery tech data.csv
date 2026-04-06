@@ -1,0 +1,9 @@
+﻿,Enercon E126 7500,Tesla Powerwall 2
+Cut out wind speed (m/s): ,2.5,
+Cut in wind speed (m/s): ,25,
+Rated wind speed (m/s):,17,
+Charging efficiency of the battery,,0.95
+Discharging efficiency of the battery,,0.95
+Self-discharging losses of the battery,,0.02
+,,
+,,
