@@ -15,7 +15,7 @@ import cvxpy as cp
 
 # Energy demands
 # ===============
-demand_data = pd.read_csv('demands.csv',
+demand_data = pd.read_csv('data/demands.csv',
                             names=['Heating demand [kWh]', 'Electricity demand [kWh]'],
                             header=None)
 elec_demand = demand_data['Electricity demand [kWh]'].values
@@ -23,8 +23,8 @@ heat_demand = demand_data['Heating demand [kWh]'].values
 
 # Renewable energy potentials
 # ============================
-solar = pd.read_csv('solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
-wind = pd.read_csv('wind.csv', header=None, names=['Wind speed [m/s]'])
+solar = pd.read_csv('data/solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
+wind = pd.read_csv('data/wind.csv', header=None, names=['Wind speed [m/s]'])
 
 # Optimization horizon
 # =====================
