@@ -19,7 +19,7 @@ demand_data = pd.read_csv('data/heating_demand.csv',
                             names=['Heating demand [kWh]'],
                             header=None)
 
-heat_demand = demand_data['Heating demand [kWh]'].values
+heat_demand = demand_data['Heating demand [kWh]'].values*1000
 elec_demand = heat_demand*0
 
 # Renewable energy potentials
@@ -259,7 +259,7 @@ bat_con = bat_con_1 + bat_con_2
 
 # Balance equations
 # ==================
-heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat[:Horizon] == heat_demand[:Horizon]]  # Heat balance, added waste heat
+heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts == heat_demand[:Horizon]]  # Heat balance, WASTE HEAT MISSING
 power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[
                                                                                                      :Horizon] + Exp_elec]  # Electricity balance
 gas_con = [Imp_gas - P_in_gb == 0]  # Natural gas balance
@@ -298,7 +298,7 @@ prob = cp.Problem(cp.Minimize(objective), constraints)
 # ----------------------------------------
 
 print('Installed solvers:', cp.installed_solvers())
-prob.solve(solver='MOSEK')
+prob.solve(solver='CLARABEL')
 
 # Output objective function value
 # ================================
