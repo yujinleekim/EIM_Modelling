@@ -202,7 +202,7 @@ Cap_ts = cp.Variable(1)  # Capacity of thermal storage tank [kWh]
 
 # Storage variables
 # -----------------
-Q_in_ts = cp.Variable(Horizon)  # Input energy flow to thermal storage tank [kWh]
+Q_in_ts = cp.Variable(Horizon) # Input energy flow to thermal storage tank [kWh]
 Q_out_ts = cp.Variable(Horizon)  # Output energy flow from thermal storage tank [kWh]
 E_ts = cp.Variable(Horizon + 1)  # Stored energy in thermal storage tank [kWh]
 
@@ -257,7 +257,7 @@ bat_con = bat_con_1 + bat_con_2
 
 # Balance equations
 # ==================
-heat_con = [P_out_heat_chp + P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts == heat_demand[:Horizon]]  # Heat balance
+heat_con = [P_out_heat_chp + P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat[:Horizon] == heat_demand[:Horizon]]  # Heat balance, added waste heat
 power_con = [Imp_elec + P_out_pv + P_out_wind + P_out_elec_chp - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[
                                                                                                      :Horizon] + Exp_elec]  # Electricity balance
 gas_con = [Imp_gas - P_in_gb - P_in_chp == 0]  # Natural gas balance
