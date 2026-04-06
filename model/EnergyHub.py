@@ -15,7 +15,7 @@ import cvxpy as cp
 
 # Energy demands
 # ===============
-demand_data = pd.read_csv('data/demands.csv',
+demand_data = pd.read_csv('data/heating_demand.csv',
                             names=['Heating demand [kWh]', 'Electricity demand [kWh]'],
                             header=None)
 elec_demand = demand_data['Electricity demand [kWh]'].values
