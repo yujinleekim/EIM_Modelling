@@ -36,7 +36,7 @@ waste_heat = pd.read_csv('data/siggenthal_waste_heat_profile.csv',
 # Optimization horizon
 # =====================
 Horizon = 8760  # Hours in a calendar year
-
+waste_heat_np = waste_heat['Waste Heat [kWh]'].values[:Horizon]
 # Discounted cash flow calculations
 # ==================================
 d = 0.04  # Interest rate used to discount future operational cashflows (Source: https://swiss-economics.ch/project/items/wacc-f%C3%BCr-schweizer-stromnetze-und-erneuerbare-energien.html)
@@ -259,9 +259,8 @@ bat_con = bat_con_1 + bat_con_2
 
 # Balance equations
 # ==================
-heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts == heat_demand[:Horizon]]  # Heat balance, WASTE HEAT MISSING
-power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[
-                                                                                                     :Horizon] + Exp_elec]  # Electricity balance
+heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat_np == heat_demand[:Horizon]]   # Heat balance, WASTE HEAT MISSING
+power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[:Horizon] + Exp_elec]  # Electricity balance
 gas_con = [Imp_gas - P_in_gb == 0]  # Natural gas balance
 
 # Objective function
