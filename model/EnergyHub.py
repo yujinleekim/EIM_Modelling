@@ -16,11 +16,11 @@ import cvxpy as cp
 # Energy demands
 # ===============
 demand_data = pd.read_csv('data/heating_demand.csv',
-                            names=['Heating demand [kWh]', 'Electricity demand [kWh]'],
+                            names=['Heating demand [kWh]'],
                             header=None)
-elec_demand = demand_data['Electricity demand [kWh]'].values
-heat_demand = demand_data['Heating demand [kWh]'].values
 
+heat_demand = demand_data['Heating demand [kWh]'].values
+elec_demand = heat_demand*0
 # Renewable energy potentials
 # ============================
 solar = pd.read_csv('data/solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
