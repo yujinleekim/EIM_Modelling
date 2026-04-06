@@ -162,7 +162,7 @@ cut_out_wind_speed = 25  # Cut-off wind speed [m/s]
 cut_in_wind_speed = 3  # Cut-in wind speed [m/s]
 rated_wind_speed = 2.5  # Rated wind speed [m/s]
 cost_wind = 1600  # Investment cost for wind turbines [CHF, EUR, USD/kW]
-max_wind_cap = XXX  # Maximum possible capacity of wind turbines that can be accommodated [kW]
+max_wind_cap = 37200  # Maximum possible capacity of wind turbines that can be accommodated [kW] (Source: https://www.bfe.admin.ch/bfe/en/home/supply/renewable-energy/wind-energy.html/)
 
 # Capacity variable
 # -----------------
