@@ -129,8 +129,8 @@ chp_con = [Cap_chp >= 0, P_out_heat_chp == P_in_chp * eff_heat_chp, P_out_elec_c
 
 # Definitions
 # -----------
-eff_pv = XXX  # Conversion efficiency (Coefficient of Performance) of photovoltaic panels
-cost_pv = XXX  # Investment cost for photovoltaic panels [CHF, EUR, USD/m2]
+eff_pv = 0.15  # Conversion efficiency (Coefficient of Performance) of photovoltaic panels
+cost_pv = 250  # Investment cost for photovoltaic panels [CHF, EUR, USD/m2]
 max_solar_area = XXX  # Maximum available area to accommodate photovoltaic panels [m2]
 
 # Capacity variable
@@ -151,10 +151,10 @@ pv_con = [Cap_pv >= 0, Cap_pv <= max_solar_area, P_out_pv >= 0,
 
 # Definitions
 # -----------
-cut_out_wind_speed = XXX  # Cut-off wind speed [m/s]
-cut_in_wind_speed = XXX  # Cut-in wind speed [m/s]
-rated_wind_speed = XXX  # Rated wind speed [m/s]
-cost_wind = XXX  # Investment cost for wind turbines [CHF, EUR, USD/kW]
+cut_out_wind_speed = 25  # Cut-off wind speed [m/s]
+cut_in_wind_speed = 3  # Cut-in wind speed [m/s]
+rated_wind_speed = 2.5  # Rated wind speed [m/s]
+cost_wind = 1600  # Investment cost for wind turbines [CHF, EUR, USD/kW]
 max_wind_cap = XXX  # Maximum possible capacity of wind turbines that can be accommodated [kW]
 
 # Capacity variable
@@ -218,12 +218,12 @@ ts_con = ts_con_1 + ts_con_2
 
 # Definitions
 # -----------
-self_dis_bat = XXX  # Self-discharging losses of battery
-ch_eff_bat = XXX  # Charging efficiency of battery
-dis_eff_bat = XXX  # Discharging efficiency of battery
-max_ch_bat = XXX  # Maximum charging rate of battery (as percentage of capacity)
-max_dis_bat = XXX  # Maximum discharging rate of battery
-cost_bat = XXX  # Investment cost for battery [CHF, EUR, USD/kWh]
+self_dis_bat = 0.001  # Self-discharging losses of battery
+ch_eff_bat = 0.95  # Charging efficiency of battery
+dis_eff_bat = 0.95  # Discharging efficiency of battery
+max_ch_bat = 0.3  # Maximum charging rate of battery (as percentage of capacity)
+max_dis_bat = 0.3  # Maximum discharging rate of battery
+cost_bat = 350  # Investment cost for battery [CHF, EUR, USD/kWh]
 
 # Capacity variables
 # ------------------
