@@ -138,7 +138,7 @@ chp_con = [Cap_chp >= 0, P_out_heat_chp == P_in_chp * eff_heat_chp, P_out_elec_c
 # -----------
 eff_pv = 0.15  # Conversion efficiency (Coefficient of Performance) of photovoltaic panels
 cost_pv = 250  # Investment cost for photovoltaic panels [CHF, EUR, USD/m2]
-max_solar_area = XXX  # Maximum available area to accommodate photovoltaic panels [m2]
+max_solar_area = 48.3  # Maximum available area to accommodate photovoltaic panels [m2]
 
 # Capacity variable
 # -----------------
