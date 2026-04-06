@@ -23,8 +23,8 @@ heat_demand = demand_data['Heating demand [kWh]'].values
 
 # Renewable energy potentials
 # ============================
-solar = pd.read_excel('solar.xlsx', header=None, names=['Solar radiation [kWh/m2]'])
-wind = pd.read_excel('wind.xlsx', header=None, names=['Wind speed [m/s]'])
+solar = pd.read_csv('solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
+wind = pd.read_csv('wind.csv', header=None, names=['Wind speed [m/s]'])
 
 # Optimization horizon
 # =====================
