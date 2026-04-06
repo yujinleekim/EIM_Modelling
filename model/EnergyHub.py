@@ -110,6 +110,7 @@ gshp_con = [Cap_gshp >= 0, P_out_gshp == P_in_gshp * eff_gshp, P_in_gshp >= 0, P
 # Combined heat and power engine (chp)
 # =====================================
 
+"""
 # Parameter definitions
 # ---------------------
 eff_elec_chp = XXX  # Electrical efficiency of combined heat and power engine
@@ -130,7 +131,7 @@ P_out_elec_chp = cp.Variable(Horizon)  # Electricity generation by combined heat
 # ---------------
 chp_con = [Cap_chp >= 0, P_out_heat_chp == P_in_chp * eff_heat_chp, P_out_elec_chp == P_in_chp * eff_elec_chp,
            P_in_chp >= 0, P_out_heat_chp >= 0, P_out_elec_chp >= 0, P_out_elec_chp <= Cap_chp]
-
+"""
 # Photovoltaic panels
 # ====================
 
@@ -258,17 +259,17 @@ bat_con = bat_con_1 + bat_con_2
 
 # Balance equations
 # ==================
-heat_con = [P_out_heat_chp + P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat[:Horizon] == heat_demand[:Horizon]]  # Heat balance, added waste heat
-power_con = [Imp_elec + P_out_pv + P_out_wind + P_out_elec_chp - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[
+heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat[:Horizon] == heat_demand[:Horizon]]  # Heat balance, added waste heat
+power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[
                                                                                                      :Horizon] + Exp_elec]  # Electricity balance
-gas_con = [Imp_gas - P_in_gb - P_in_chp == 0]  # Natural gas balance
+gas_con = [Imp_gas - P_in_gb == 0]  # Natural gas balance
 
 # Objective function
 # ===================
 
 # Total costs: Investment costs + 25 years of energy costs
 # --------------------------------------------------------
-Inv = Cap_gb * cost_gb + Cap_gshp * cost_gshp + Cap_chp * cost_chp + Cap_pv * cost_pv + Cap_wind * cost_wind + Cap_ts * cost_ts + Cap_bat * cost_bat
+Inv = Cap_gb * cost_gb + Cap_gshp * cost_gshp + Cap_pv * cost_pv + Cap_wind * cost_wind + Cap_ts * cost_ts + Cap_bat * cost_bat
 
 Op = cp.Variable(25)
 op_con = []
@@ -282,7 +283,7 @@ co2 = 25 * cp.sum(Imp_gas * co2_gas + Imp_elec * co2_elec)
 
 # Collect all constraints
 # ========================
-constraints = grid_con + gb_con + gshp_con + chp_con + pv_con + wind_con + ts_con + bat_con + heat_con + power_con + gas_con + op_con
+constraints = grid_con + gb_con + gshp_con + pv_con + wind_con + ts_con + bat_con + heat_con + power_con + gas_con + op_con
 
 # Start the optimization
 # =======================
@@ -307,7 +308,7 @@ print('The value of the total system emissions is equal to: ', str(co2.value), '
 # Output optimal energy system design
 # ====================================
 print('The capacity of the gas boiler is: ', str(np.round(Cap_gb.value, 1)), ' kW')
-print('The capacity of the combined heat and power engine is: ', str(np.round(Cap_chp.value)), ' kW')
+#print('The capacity of the combined heat and power engine is: ', str(np.round(Cap_chp.value)), ' kW')
 print('The capacity of the ground-source heat pump is: ', str(np.round(Cap_gshp.value)), ' kW')
 print('The capacity of the photovoltaic panels is: ', str(np.round(Cap_pv.value)), ' m2')
 print('The capacity of the wind turbines is: ', str(np.round(Cap_wind.value)), ' kW')
@@ -321,7 +322,7 @@ print('The capacity of the battery is: ', str(np.round(Cap_bat.value)), ' kWh')
 t = np.arange(0, Horizon)
 plt.figure()
 plt.plot(t, elec_demand[:Horizon], label='Load')
-plt.plot(t, P_out_elec_chp.value, label='CHP')
+#plt.plot(t, P_out_elec_chp.value, label='CHP')
 plt.plot(t, -P_in_gshp.value, label='GSHP')
 plt.plot(t, P_out_pv.value, label='PV')
 plt.plot(t, P_out_wind.value, label='Wind')
@@ -339,7 +340,7 @@ plt.show()
 # Heat
 plt.figure()
 plt.plot(t, heat_demand[:Horizon], label='Load')
-plt.plot(t, P_out_heat_chp.value, label='CHP')
+#plt.plot(t, P_out_heat_chp.value, label='CHP')
 plt.plot(t, P_out_gshp.value, label='GSHP')
 plt.plot(t, P_out_gb.value, label='Gas boiler')
 plt.plot(t, Q_out_ts.value, label='Storage tank out')
@@ -354,7 +355,7 @@ plt.show()
 
 # Gas
 plt.figure()
-plt.plot(t, P_in_chp.value, label='CHP')
+#plt.plot(t, P_in_chp.value, label='CHP')
 plt.plot(t, P_in_gb.value, label='Gas boiler')
 plt.plot(t, Imp_gas.value, label='Natural gas grid')
 plt.legend()
