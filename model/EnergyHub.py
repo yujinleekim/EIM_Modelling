@@ -21,6 +21,7 @@ demand_data = pd.read_csv('data/heating_demand.csv',
 
 heat_demand = demand_data['Heating demand [kWh]'].values
 elec_demand = heat_demand*0
+
 # Renewable energy potentials
 # ============================
 solar = pd.read_csv('data/solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
@@ -38,7 +39,7 @@ Horizon = 8760  # Hours in a calendar year
 
 # Discounted cash flow calculations
 # ==================================
-d = XXX  # Interest rate used to discount future operational cashflows
+d = 0.04  # Interest rate used to discount future operational cashflows (Source: https://swiss-economics.ch/project/items/wacc-f%C3%BCr-schweizer-stromnetze-und-erneuerbare-energien.html)
 
 # Connections with energy grids at the input of the energy system
 # ================================================================
@@ -57,7 +58,7 @@ price_elec = 0.237  # Grid electricity price [CHF/kWh] (Source: https://www.glob
 esc_elec = 0.046  # Escalation rate per year for electricity price. Calculated from the prices in march of 2020 and march of 2026 in "Price index electricity final consumption" graph from Swiss Federal Office of Energy: https://energiedashboard.admin.ch/preise/strom
 exp_price_elec = 0.0832  # Feed-in tariff for exported electricity [CHF/kWh]. Calculated as the average between the quarterly PV and wind feed-in tariff in 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
 esc_elec_exp = 0.0415  # Escalation rate per year for feed-in tariff for exported electricity [%]. Calculated from the annual average PV feed-in tariffs in 2018 and 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
-co2_gas = 0.198  # Natural gas emission factor [kgCO2/kWh]
+co2_gas = 0.198  # Natural gas emission factor [kgCO2/kWh] - Appendix of the assignment description
 co2_elec = 0  # Electricity emission factor [kgCO2/kWh]
 
 # Constraint definitions
@@ -90,8 +91,8 @@ gb_con = [Cap_gb >= 0, P_out_gb == P_in_gb * eff_gb, P_in_gb >= 0, P_out_gb >= 0
 
 # Parameter definitions
 # ---------------------
-eff_gshp = XXX  # Conversion efficiency (Coefficient of Performance) of ground-source heat pump
-cost_gshp = XXX  # Investment cost for ground-source heat pump [CHF, EUR, USD/kW]
+eff_gshp =  4.0  # Conversion efficiency (Coefficient of Performance) of ground-source heat pump
+cost_gshp = 850  # Investment cost for ground-source heat pump [CHF/kW]
 
 # Capacity variables
 # ------------------
@@ -137,7 +138,7 @@ chp_con = [Cap_chp >= 0, P_out_heat_chp == P_in_chp * eff_heat_chp, P_out_elec_c
 # -----------
 eff_pv = 0.15  # Conversion efficiency (Coefficient of Performance) of photovoltaic panels
 cost_pv = 250  # Investment cost for photovoltaic panels [CHF, EUR, USD/m2]
-max_solar_area = XXX  # Maximum available area to accommodate photovoltaic panels [m2]
+max_solar_area = 48.3  # Maximum available area to accommodate photovoltaic panels [m2]
 
 # Capacity variable
 # -----------------
@@ -161,7 +162,7 @@ cut_out_wind_speed = 25  # Cut-off wind speed [m/s]
 cut_in_wind_speed = 3  # Cut-in wind speed [m/s]
 rated_wind_speed = 2.5  # Rated wind speed [m/s]
 cost_wind = 1600  # Investment cost for wind turbines [CHF, EUR, USD/kW]
-max_wind_cap = XXX  # Maximum possible capacity of wind turbines that can be accommodated [kW]
+max_wind_cap = 37200  # Maximum possible capacity of wind turbines that can be accommodated [kW] (Source: https://www.bfe.admin.ch/bfe/en/home/supply/renewable-energy/wind-energy.html/)
 
 # Capacity variable
 # -----------------
