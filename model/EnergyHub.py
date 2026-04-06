@@ -21,6 +21,7 @@ demand_data = pd.read_csv('data/heating_demand.csv',
 
 heat_demand = demand_data['Heating demand [kWh]'].values
 elec_demand = heat_demand*0
+
 # Renewable energy potentials
 # ============================
 solar = pd.read_csv('data/solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
@@ -51,8 +52,8 @@ price_elec = 0.237  # Grid electricity price [CHF/kWh] (Source: https://www.glob
 esc_elec = 0.046  # Escalation rate per year for electricity price. Calculated from the prices in march of 2020 and march of 2026 in "Price index electricity final consumption" graph from Swiss Federal Office of Energy: https://energiedashboard.admin.ch/preise/strom
 exp_price_elec = 0.0832  # Feed-in tariff for exported electricity [CHF/kWh]. Calculated as the average between the quarterly PV and wind feed-in tariff in 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
 esc_elec_exp = 0.0415  # Escalation rate per year for feed-in tariff for exported electricity [%]. Calculated from the annual average PV feed-in tariffs in 2018 and 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
-co2_gas = XXX  # Natural gas emission factor [kgCO2/kWh]
-co2_elec = XXX  # Electricity emission factor [kgCO2/kWh]
+co2_gas = 0.198  # Natural gas emission factor [kgCO2/kWh] - Appendix of the assignment description
+co2_elec = 0  # Electricity emission factor [kgCO2/kWh]
 
 # Constraint definitions
 # ----------------------
