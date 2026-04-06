@@ -39,7 +39,7 @@ Horizon = 8760  # Hours in a calendar year
 
 # Discounted cash flow calculations
 # ==================================
-d = XXX  # Interest rate used to discount future operational cashflows
+d = 0.04  # Interest rate used to discount future operational cashflows (Source: https://swiss-economics.ch/project/items/wacc-f%C3%BCr-schweizer-stromnetze-und-erneuerbare-energien.html)
 
 # Connections with energy grids at the input of the energy system
 # ================================================================
