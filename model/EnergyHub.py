@@ -74,6 +74,14 @@ wh_con = [waste_heat_np <= waste_heat['Waste Heat [kWh]'].values[:Horizon], wast
 ## CCS
 # ========================
 cost_ab = 0.157 # Abatement cost CCS [CHF/kg]
+cement_total_co2 = 450000000 # kg CO2 per year
+
+waste_heat_vals = waste_heat['Waste Heat [kWh]'].values[:Horizon]
+cement_co2_profile = (waste_heat_vals / waste_heat_vals.mean()) * (cement_total_co2 / Horizon)
+
+pd.DataFrame(cement_co2_profile.flatten()).to_csv('data/cement_emissions.csv', index=False, header=False)
+cement_emissions = pd.read_csv('data/cement_emissions.csv')
+
 ccs_eff = 0.9 # CCS efficiency [%]
 
 heat_intensity = XXX # Heat input per unit CO2 captured [kWh/kg]
