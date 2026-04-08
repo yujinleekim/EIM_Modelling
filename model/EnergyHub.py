@@ -84,15 +84,16 @@ cement_emissions = pd.read_csv('data/cement_emissions.csv')
 
 ccs_eff = 0.9 # CCS efficiency [%]
 
-heat_intensity = XXX # Heat input per unit CO2 captured [kWh/kg]
-elec_intensity = XXX # Electricity input per unit CO2 captured [kWh/kg]
+heat_intensity = 0.00086 # Heat input per unit CO2 captured [kWh/kg]
+elec_intensity = 0.00013 # Electricity input per unit CO2 captured [kWh/kg]
 
 ccs = cp.variable(Horizon) # Carbon Capture [kg CO2]
 
 E_in_ccs = cp.Variable(Horizon) # CCS electricity input [kWh]
 H_in_ccs = cp.Variable(Horizon) # CCS heat input [kWh]
 
-ccs_con = [ccs >= 0, ccs <= cement_emissions['CO2 Emissions [kg]'].values[:Horizon]]
+ccs_con = [ccs >= 0, ccs <= ccs_eff*cement_emissions['CO2 Emissions [kg]'].values[:Horizon], 
+           H_in_ccs == ccs/heat_intensity, E_in_ccs == ccs/elec_intensity]
 ## Natural gas boiler (gb)
 # ========================
 
