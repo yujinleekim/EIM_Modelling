@@ -24,8 +24,8 @@ cement_emissions = pd.read_csv('data/cement_emissions.csv',
 
 ccs_eff = 0.9 # CCS efficiency [%]
 
-heat_intensity = 0.00086 # Heat input per unit CO2 captured [kWh/kg]
-elec_intensity = 0.00013 # Electricity input per unit CO2 captured [kWh/kg]
+heat_intensity = 0.855 # Heat input per unit CO2 captured [kWh/kg]
+elec_intensity = 0.129 # Electricity input per unit CO2 captured [kWh/kg]
 
 co2_intensity_g = 0.128 # grid emissions intensity [kg/kWh]
 co2_intensity_h = 0.198 # heating emissions intensity [kg/kWh]
@@ -42,7 +42,7 @@ cost = cp.sum(cost_ab*ccs)
 
 ccs_emissions = E_in_ccs*co2_intensity_g + H_in_ccs*co2_intensity_h
 
-co2 = cp.sum(cement_emissions + ccs_emissions - ccs)
+co2 = cp.sum(cement_emissions['CO2 Emissions [kg]'].values[:Horizon] + ccs_emissions - ccs)
 
 objective = co2
 
@@ -54,3 +54,18 @@ prob.solve(solver='CLARABEL')
 # ================================
 print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
 print('The value of the total system emissions is equal to: ', str(co2.value), ' kg CO_2')
+print('The percentage of CO_2 abated is equal to: ', str(100*(1-co2.value/cement_total_co2)), '%')
+
+plt.figure()
+plt.bar(['Without CCS', 'With CCS'],[cement_total_co2,co2.value])
+plt.ylabel("Emissions [kg CO_2]")
+plt.title("Cement Plant Emissions")
+plt.show()
+
+plt.figure()
+plt.plot(np.arange(0, Horizon),E_in_ccs.value, label = 'Electricity')
+plt.plot(np.arange(0, Horizon),H_in_ccs.value, label = 'Heat')
+plt.xlabel('Time/Hours')
+plt.ylabel('Energy used for CCS (kWh)')
+plt.legend()
+plt.show()
