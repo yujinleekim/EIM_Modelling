@@ -12,7 +12,7 @@ Horizon = 8760
 ## CCS
 # ========================
 cost_ab = 0.157 # Abatement cost CCS [CHF/kg]
-cement_total_co2 = 450000000 # kg CO2 per year
+cement_total_co2 = 450000000 # kg CO2 per year (Source: https://www.globalcement.com/news/18185-holcim-to-invest-us-278m-in-swiss-cement-plants) 
 
 waste_heat_vals = waste_heat['Waste Heat [kWh]'].values[:Horizon]
 cement_co2_profile = (waste_heat_vals / waste_heat_vals.mean()) * (cement_total_co2 / Horizon)
@@ -24,8 +24,8 @@ cement_emissions = pd.read_csv('data/cement_emissions.csv',
 
 ccs_eff = 0.9 # CCS efficiency [%]
 
-heat_intensity = 0.855 # Heat input per unit CO2 captured [kWh/kg]
-elec_intensity = 0.129 # Electricity input per unit CO2 captured [kWh/kg]
+heat_intensity = 0.855 # Heat input per unit CO2 captured [kWh/kg] (Source: https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf)
+elec_intensity = 0.129 # Electricity input per unit CO2 captured [kWh/kg] (Source: https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf)
 
 co2_intensity_g = 0.128 # grid emissions intensity [kg/kWh]
 co2_intensity_h = 0.198 # heating emissions intensity [kg/kWh]
