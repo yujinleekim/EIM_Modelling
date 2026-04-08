@@ -71,6 +71,15 @@ waste_heat_np = cp.Variable(Horizon)
 
 wh_con = [waste_heat_np <= waste_heat['Waste Heat [kWh]'].values[:Horizon], waste_heat_np >= 0]
 
+## CCS
+# ========================
+cost_ab = 0.157 # Abatement cost CCS [CHF/kg]
+
+ccr = cp.variable(1) # Carbon Capture Ratio [%]
+
+E_in_ccs = cp.Variable(Horizon) # CCS electricity input [kWh]
+H_in_ccs = cp.Variable(Horizon) # CCS heat input [kWh]
+
 ## Natural gas boiler (gb)
 # ========================
 
