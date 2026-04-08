@@ -307,13 +307,21 @@ def optimize_heat(wh_factor):
 
     print('Installed solvers:', cp.installed_solvers())
     prob.solve(solver='CLARABEL')
+    return [cost.value,co2.value,np.round(Cap_gb.value, 1),np.round(Cap_gshp.value),
+            np.round(Cap_pv.value),np.round(Cap_wind.value),np.round(Cap_ts.value),
+            np.round(Cap_bat.value)]
 
-    return [cost.value, co2.value]
+no_wh = optimize_heat(0)
+with_wh = optimize_heat(1)
 
-[cost_no_wh,co2_no_wh] = optimize_heat(0)
-[cost_wh,co2_wh] = optimize_heat(1)
-
-
+print('Cost savings due to waste heat: ', str(no_wh[0]-with_wh[0]), ' CHF')
+print('CO2 abatement due to waste heat: ', str(no_wh[1]-with_wh[1]), ' kg')
+print('Change in gas boiler capacity due to waste heat: ', str(-no_wh[2]+with_wh[2]), ' KW')
+print('Change in ground-source heat pump capacity due to waste heat: ', str(-no_wh[3]+with_wh[3]), ' KW')
+print('Change in photovoltaic capacity due to waste heat: ', str(-no_wh[4]+with_wh[4]), ' m2')
+print('Change in wind turbine capacity due to waste heat: ', str(-no_wh[5]+with_wh[5]), ' kW')
+print('Change in thermal storage capacity due to waste heat: ', str(-no_wh[6]+with_wh[6]), ' kWh')
+print('Change in battery capacity due to waste heat: ', str(-no_wh[7]+with_wh[7]), ' kWh')
 # Output objective function value
 # ================================
 """print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
