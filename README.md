@@ -21,7 +21,7 @@ A district heating network serving an urban neighborhood near the Siggenthal cem
 | Battery | `EnergyHub.py` | Electricity flexibility |
 | CCS | `ExtraMile.py` | CO₂ capture from cement plant flue gases |
 
-> The CHP engine is included in `EnergyHub.py` but currently commented out.
+
 
 ## Requirements
 
@@ -93,7 +93,7 @@ Optimizes CCS deployment at the cement plant to minimize net CO₂ emissions, ac
 | Feed-in tariff escalation | 4.15%/yr | [Swiss Federal Office of Energy](https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html) |
 | Discount rate | 4% | [Swiss Economics WACC report](https://swiss-economics.ch/project/items/wacc-f%C3%BCr-schweizer-stromnetze-und-erneuerbare-energien.html) |
 | Natural gas emission factor | 0.198 kgCO₂/kWh | Assignment appendix |
-| Electricity emission factor | 0 kgCO₂/kWh | Swiss grid assumption |
+| Electricity emission factor | 0 kgCO₂/kWh | Assignment appendix |
 | Max PV area | 48.3 m² | Case study |
 | Max wind capacity | 37,200 kW | [Swiss Federal Office of Energy](https://www.bfe.admin.ch/bfe/en/home/supply/renewable-energy/wind-energy.html) |
 
