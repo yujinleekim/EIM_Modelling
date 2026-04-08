@@ -18,7 +18,9 @@ waste_heat_vals = waste_heat['Waste Heat [kWh]'].values[:Horizon]
 cement_co2_profile = (waste_heat_vals / waste_heat_vals.mean()) * (cement_total_co2 / Horizon)
 
 pd.DataFrame(cement_co2_profile.flatten()).to_csv('data/cement_emissions.csv', index=False, header=False)
-cement_emissions = pd.read_csv('data/cement_emissions.csv')
+cement_emissions = pd.read_csv('data/cement_emissions.csv',
+                            names=['CO2 Emissions [kg]'],
+                            header=None)
 
 ccs_eff = 0.9 # CCS efficiency [%]
 
@@ -28,16 +30,27 @@ elec_intensity = 0.00013 # Electricity input per unit CO2 captured [kWh/kg]
 co2_intensity_g = 0.128 # grid emissions intensity [kg/kWh]
 co2_intensity_h = 0.198 # heating emissions intensity [kg/kWh]
 
-ccs = cp.variable(Horizon) # Carbon Capture [kg CO2]
+ccs = cp.Variable(Horizon) # Carbon Capture [kg CO2]
 
 E_in_ccs = cp.Variable(Horizon) # CCS electricity input [kWh]
 H_in_ccs = cp.Variable(Horizon) # CCS heat input [kWh]
 
-ccs_emissions = cp.Variable(Horizon) # Emissions caused by CCS [kg CO2]
+ccs_con = [ccs >= 0, ccs <= ccs_eff*cement_emissions['CO2 Emissions [kg]'].values[:Horizon],
+           ccs == E_in_ccs/elec_intensity, H_in_ccs == E_in_ccs*heat_intensity/elec_intensity]
 
-net_emissions_cement = cp.Variable(Horizon)
+cost = cp.sum(cost_ab*ccs)
 
-ccs_con = [ccs >= 0, ccs <= ccs_eff*cement_emissions['CO2 Emissions [kg]'].values[:Horizon], 
-           H_in_ccs == E_in_ccs*heat_intensity/elec_intensity, 
-           ccs_emissions == E_in_ccs*co2_intensity_g + H_in_ccs*co2_intensity_h,
-           net_emissions_cement == cement_emissions + ccs_emissions - ccs]
+ccs_emissions = E_in_ccs*co2_intensity_g + H_in_ccs*co2_intensity_h
+
+co2 = cp.sum(cement_emissions + ccs_emissions - ccs)
+
+objective = co2
+
+prob = cp.Problem(cp.Minimize(objective), ccs_con)
+
+prob.solve(solver='CLARABEL')
+
+# Output objective function value
+# ================================
+print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
+print('The value of the total system emissions is equal to: ', str(co2.value), ' kg CO_2')
