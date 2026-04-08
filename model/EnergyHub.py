@@ -24,8 +24,10 @@ elec_demand = heat_demand*0
 
 # Renewable energy potentials
 # ============================
-solar = pd.read_csv('data/solar.csv', header=None, names=['Solar radiation [kWh/m2]'])
-wind = pd.read_csv('data/wind.csv', header=None, names=['Wind speed [m/s]'])
+solar = pd.read_csv('data/Ground Irradiation and PV output.csv', usecols=[2], header=0, names=['Ground-level solar irradiance (W / m²)'])
+solar['Solar radiation [kWh/m2]'] = solar['Ground-level solar irradiance (W / m²)'] * (1/1000)  # Convert from W/m2 to kW/m2, which is equivalent to kWh/m2 for a 1 hour time step
+wind = pd.read_csv('data/Enercon E126 7500 Wind generation and wind speed.csv', usecols=[3], header=0, names=['wind_speed in m/s'])
+wind['Wind speed [m/s]'] = wind['wind_speed in m/s']
 
 # Waste heat potential
 # ============================
