@@ -74,12 +74,17 @@ wh_con = [waste_heat_np <= waste_heat['Waste Heat [kWh]'].values[:Horizon], wast
 ## CCS
 # ========================
 cost_ab = 0.157 # Abatement cost CCS [CHF/kg]
+ccs_eff = 0.9 # CCS efficiency [%]
 
-ccr = cp.variable(1) # Carbon Capture Ratio [%]
+heat_intensity = XXX # Heat input per unit CO2 captured [kWh/kg]
+elec_intensity = XXX # Electricity input per unit CO2 captured [kWh/kg]
+
+ccs = cp.variable(Horizon) # Carbon Capture [kg CO2]
 
 E_in_ccs = cp.Variable(Horizon) # CCS electricity input [kWh]
 H_in_ccs = cp.Variable(Horizon) # CCS heat input [kWh]
 
+ccs_con = [ccs >= 0, ccs <= cement_emissions['CO2 Emissions [kg]'].values[:Horizon]]
 ## Natural gas boiler (gb)
 # ========================
 
