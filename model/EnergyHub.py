@@ -36,7 +36,6 @@ waste_heat = pd.read_csv('data/siggenthal_waste_heat_profile.csv',
 # Optimization horizon
 # =====================
 Horizon = 8760  # Hours in a calendar year
-waste_heat_np = waste_heat['Waste Heat [kWh]'].values[:Horizon]
 # Discounted cash flow calculations
 # ==================================
 d = 0.04  # Interest rate used to discount future operational cashflows (Source: https://swiss-economics.ch/project/items/wacc-f%C3%BCr-schweizer-stromnetze-und-erneuerbare-energien.html)
@@ -64,6 +63,13 @@ co2_elec = 0  # Electricity emission factor [kgCO2/kWh]
 # Constraint definitions
 # ----------------------
 grid_con = [Imp_elec >= 0, Imp_gas >= 0, Exp_elec >= 0]
+
+
+## Waste Heat (wh)
+# ========================
+waste_heat_np = cp.Variable(Horizon)
+
+wh_con = [waste_heat_np <= waste_heat['Waste Heat [kWh]'].values[:Horizon], waste_heat_np >= 0]
 
 ## Natural gas boiler (gb)
 # ========================
@@ -259,7 +265,7 @@ bat_con = bat_con_1 + bat_con_2
 
 # Balance equations
 # ==================
-heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat_np == heat_demand[:Horizon]]   # Heat balance, WASTE HEAT MISSING
+heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat_np == heat_demand[:Horizon]]   # Heat balance
 power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[:Horizon] + Exp_elec]  # Electricity balance
 gas_con = [Imp_gas - P_in_gb == 0]  # Natural gas balance
 
@@ -282,7 +288,7 @@ co2 = 25 * cp.sum(Imp_gas * co2_gas + Imp_elec * co2_elec)
 
 # Collect all constraints
 # ========================
-constraints = grid_con + gb_con + gshp_con + pv_con + wind_con + ts_con + bat_con + heat_con + power_con + gas_con + op_con
+constraints = grid_con + gb_con + gshp_con + pv_con + wind_con + ts_con + bat_con + heat_con + power_con + gas_con + op_con + wh_con
 
 # Start the optimization
 # =======================
@@ -340,6 +346,7 @@ plt.show()
 plt.figure()
 plt.plot(t, heat_demand[:Horizon], label='Load')
 #plt.plot(t, P_out_heat_chp.value, label='CHP')
+plt.plot(t, waste_heat_np.value, label='Cement Plant Waste Heat')
 plt.plot(t, P_out_gshp.value, label='GSHP')
 plt.plot(t, P_out_gb.value, label='Gas boiler')
 plt.plot(t, Q_out_ts.value, label='Storage tank out')
