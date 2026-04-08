@@ -361,7 +361,7 @@ plt.xlabel('Time [h]')
 plt.ylabel('Output [kW]')
 plt.title('Power node')
 plt.tight_layout()
-plt.savefig('fig1.png', bbox_inches='tight')
+plt.savefig('results/fig1.png', bbox_inches='tight')
 plt.show()
 
 # Heat
@@ -378,7 +378,7 @@ plt.xlabel('Time [h]')
 plt.ylabel('Output [kW]')
 plt.title('Heat node')
 plt.tight_layout()
-plt.savefig('fig2.png', bbox_inches='tight')
+plt.savefig('results/fig2.png', bbox_inches='tight')
 plt.show()
 
 # Gas
@@ -391,7 +391,7 @@ plt.xlabel('Time [h]')
 plt.ylabel('Output [kW]')
 plt.title('Gas node')
 plt.tight_layout()
-plt.savefig('fig3.png', bbox_inches='tight')
+plt.savefig('results/fig3.png', bbox_inches='tight')
 plt.show()
 
 # End
