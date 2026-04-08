@@ -298,8 +298,8 @@ def optimize_heat(wh_factor):
 
     # Select the desired objective
     # ----------------------------
-    objective = cost
-    # objective = co2
+    # objective = cost
+    objective = co2
 
     prob = cp.Problem(cp.Minimize(objective), constraints)
     # Optimize the design of the energy system
@@ -309,7 +309,7 @@ def optimize_heat(wh_factor):
     prob.solve(solver='CLARABEL')
     return [cost.value,co2.value,np.round(Cap_gb.value, 1),np.round(Cap_gshp.value),
             np.round(Cap_pv.value),np.round(Cap_wind.value),np.round(Cap_ts.value),
-            np.round(Cap_bat.value)]
+            np.round(Cap_bat.value), Imp_gas.value, Horizon]
 
 no_wh = optimize_heat(0)
 with_wh = optimize_heat(1)
@@ -322,6 +322,12 @@ print('Change in photovoltaic capacity due to waste heat: ', str(-no_wh[4]+with_
 print('Change in wind turbine capacity due to waste heat: ', str(-no_wh[5]+with_wh[5]), ' kW')
 print('Change in thermal storage capacity due to waste heat: ', str(-no_wh[6]+with_wh[6]), ' kWh')
 print('Change in battery capacity due to waste heat: ', str(-no_wh[7]+with_wh[7]), ' kWh')
+
+plt.figure()
+plt.plot(np.arange(0, no_wh[9]),no_wh[8],label = 'gas import without waste heat')
+plt.plot(np.arange(0, with_wh[9]),with_wh[8],label = 'gas import with waste heat')
+plt.legend()
+plt.show()
 # Output objective function value
 # ================================
 """print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
