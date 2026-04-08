@@ -298,8 +298,8 @@ def optimize_heat(wh_factor):
 
     # Select the desired objective
     # ----------------------------
-    # objective = cost
-    objective = co2
+    objective = cost
+    # objective = co2
 
     prob = cp.Problem(cp.Minimize(objective), constraints)
     # Optimize the design of the energy system
