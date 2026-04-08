@@ -307,9 +307,9 @@ def optimize_heat(wh_factor):
 
     print('Installed solvers:', cp.installed_solvers())
     prob.solve(solver='CLARABEL')
-    return [cost.value,co2.value,np.round(Cap_gb.value, 1),np.round(Cap_gshp.value),
+    return [cost.value,np.round(co2.value),np.round(Cap_gb.value, 1),np.round(Cap_gshp.value),
             np.round(Cap_pv.value),np.round(Cap_wind.value),np.round(Cap_ts.value),
-            np.round(Cap_bat.value), Imp_gas.value, Horizon]
+            np.round(Cap_bat.value)]
 
 no_wh = optimize_heat(0)
 with_wh = optimize_heat(1)
@@ -323,11 +323,6 @@ print('Change in wind turbine capacity due to waste heat: ', str(-no_wh[5]+with_
 print('Change in thermal storage capacity due to waste heat: ', str(-no_wh[6]+with_wh[6]), ' kWh')
 print('Change in battery capacity due to waste heat: ', str(-no_wh[7]+with_wh[7]), ' kWh')
 
-plt.figure()
-plt.plot(np.arange(0, no_wh[9]),no_wh[8],label = 'gas import without waste heat')
-plt.plot(np.arange(0, with_wh[9]),with_wh[8],label = 'gas import with waste heat')
-plt.legend()
-plt.show()
 # Output objective function value
 # ================================
 """print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
