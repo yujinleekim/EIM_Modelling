@@ -13,6 +13,8 @@ import matplotlib.pyplot as plt
 
 import cvxpy as cp
 
+
+
 # Energy demands
 # ===============
 def optimize_heat(wh_factor):
@@ -50,6 +52,7 @@ def optimize_heat(wh_factor):
     # --------------------
     Imp_elec = cp.Variable(Horizon)  # Electricity import from the grid for every time step [kWh]
     Imp_gas = cp.Variable(Horizon)  # Natural gas import from the grid for every time step [kWh]
+    Curtail = cp.Variable(Horizon)  # Curtailment variable for excess electricity
     Exp_elec = cp.Variable(Horizon)  # Electricity export from the grid for every time step [kWh] # Beware: if you remove this variable, you will need to create a new variable that makes it possible to curtail excess generation. 
 
     # Parameter definitions
@@ -61,11 +64,11 @@ def optimize_heat(wh_factor):
     exp_price_elec = 0.0832  # Feed-in tariff for exported electricity [CHF/kWh]. Calculated as the average between the quarterly PV and wind feed-in tariff in 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
     esc_elec_exp = 0.0415  # Escalation rate per year for feed-in tariff for exported electricity [%]. Calculated from the annual average PV feed-in tariffs in 2018 and 2025. Data from Swiss Federal Office of Energy: https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html#kw-96336
     co2_gas = 0.198  # Natural gas emission factor [kgCO2/kWh] - Appendix of the assignment description
-    co2_elec = 0  # Electricity emission factor [kgCO2/kWh]
+    co2_elec = 0  # Electricity emission factor [kgCO2/kWh] # 90% of Swiss electricity is hydro and nuclear, so we can assume an average emission factor of 0 for grid electricity (Source: https://www.bfe.admin.ch/bfe/en/home/supply/renewable-energy.html)
 
     # Constraint definitions
     # ----------------------
-    grid_con = [Imp_elec >= 0, Imp_gas >= 0, Exp_elec >= 0]
+    grid_con = [Imp_elec >= 0, Imp_gas >= 0, Curtail >= 0]
 
 
     ## Waste Heat (wh)
@@ -269,7 +272,7 @@ def optimize_heat(wh_factor):
     # Balance equations
     # ==================
     heat_con = [P_out_gshp + P_out_gb + Q_out_ts - Q_in_ts + waste_heat_np == heat_demand[:Horizon]]   # Heat balance
-    power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat == elec_demand[:Horizon] + Exp_elec]  # Electricity balance
+    power_con = [Imp_elec + P_out_pv + P_out_wind - P_in_gshp + Q_out_bat - Q_in_bat - Curtail == elec_demand[:Horizon]]  # Electricity balance
     gas_con = [Imp_gas - P_in_gb == 0]  # Natural gas balance
 
     # Objective function
@@ -282,13 +285,12 @@ def optimize_heat(wh_factor):
     Op = cp.Variable(25)
     op_con = []
     for y in np.arange(0, 25):
-        op_con = op_con + [Op[y] == cp.sum(Imp_gas * price_gas * (np.power(1 + esc_gas, y - 1))) + cp.sum(
-            Imp_elec * price_elec * (np.power(1 + esc_elec, y - 1))) - cp.sum(
-            Exp_elec * exp_price_elec * (np.power(1 + esc_elec_exp, y - 1)))]
+         op_con = op_con + [Op[y] == cp.sum(Imp_gas * price_gas * (np.power(1 + esc_gas, y - 1))) + cp.sum(
+             Imp_elec * price_elec * (np.power(1 + esc_elec, y - 1)))] #- cp.sum(
+  #          Exp_elec * exp_price_elec * (np.power(1 + esc_elec_exp, y - 1)))]
 
     cost = Inv + cp.sum(Op / np.power((1 + d), np.arange(1, 26)))
     co2 = 25 * cp.sum(Imp_gas * co2_gas + Imp_elec * co2_elec)
-
     # Collect all constraints
     # ========================
     constraints = grid_con + gb_con + gshp_con + pv_con + wind_con + ts_con + bat_con + heat_con + power_con + gas_con + op_con + wh_con
@@ -298,8 +300,10 @@ def optimize_heat(wh_factor):
 
     # Select the desired objective
     # ----------------------------
-    objective = cost
-    # objective = co2
+    #objective = cost
+    #objective = co2
+    alpha = 1e-4  
+    objective = co2 + alpha * Cap_gb * cost_gb
 
     prob = cp.Problem(cp.Minimize(objective), constraints)
     # Optimize the design of the energy system
@@ -307,21 +311,89 @@ def optimize_heat(wh_factor):
 
     print('Installed solvers:', cp.installed_solvers())
     prob.solve(solver='CLARABEL')
-    return [cost.value,np.round(co2.value),np.round(Cap_gb.value, 1),np.round(Cap_gshp.value),
-            np.round(Cap_pv.value),np.round(Cap_wind.value),np.round(Cap_ts.value),
-            np.round(Cap_bat.value)]
+
+    return [cost.value, np.round(co2.value), np.round(Cap_gb.value, 1),
+        np.round(Cap_gshp.value), np.round(Cap_pv.value),
+        np.round(Cap_wind.value), np.round(Cap_ts.value),
+        np.round(Cap_bat.value),
+        P_in_gb.value, Imp_gas.value,
+        P_in_gshp.value, P_out_pv.value, P_out_wind.value,
+        Imp_elec.value, Q_out_bat.value, Q_in_bat.value,
+        waste_heat_np.value, P_out_gb.value,
+        heat_demand[:Horizon], elec_demand[:Horizon], Curtail.value]
 
 no_wh = optimize_heat(0)
 with_wh = optimize_heat(1)
 
-print('Cost savings due to waste heat: ', str(no_wh[0]-with_wh[0]), ' CHF')
-print('CO2 abatement due to waste heat: ', str(no_wh[1]-with_wh[1]), ' kg')
-print('Change in gas boiler capacity due to waste heat: ', str(-no_wh[2]+with_wh[2]), ' KW')
-print('Change in ground-source heat pump capacity due to waste heat: ', str(-no_wh[3]+with_wh[3]), ' KW')
-print('Change in photovoltaic capacity due to waste heat: ', str(-no_wh[4]+with_wh[4]), ' m2')
-print('Change in wind turbine capacity due to waste heat: ', str(-no_wh[5]+with_wh[5]), ' kW')
-print('Change in thermal storage capacity due to waste heat: ', str(-no_wh[6]+with_wh[6]), ' kWh')
-print('Change in battery capacity due to waste heat: ', str(-no_wh[7]+with_wh[7]), ' kWh')
+#new
+t = np.arange(0, 8760)
+
+# Heat node comparison
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+for ax, result, title in zip(axes,
+                              [with_wh, no_wh],
+                              ['With Waste Heat', 'Without Waste Heat']):
+    ax.plot(t, result[16], label='Cement Plant Waste Heat')
+    ax.plot(t, result[17], label='Gas boiler')
+    ax.set_title(f'Heat node — {title}')
+    ax.set_xlabel('Time [h]')
+    ax.set_ylabel('Output [kW]')
+    ax.legend()
+plt.tight_layout()
+plt.savefig('results/heat_node_comparison.png', bbox_inches='tight')
+plt.close()
+
+# Power node comparison
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+for ax, result, title in zip(axes,
+                              [with_wh, no_wh],
+                              ['With Waste Heat', 'Without Waste Heat']):
+    
+    ax.plot(t, result[19], label='Load')
+    ax.plot(t, -result[10], label='GSHP')
+    ax.plot(t, result[11], label='PV')
+    ax.plot(t, result[12], label='Wind')
+    ax.plot(t, result[13], label='Electricity grid')
+    ax.plot(t, result[13], label='Electricity grid')
+    ax.plot(t, result[14], label='Battery out')
+    ax.plot(t, -result[15], label='Battery in')
+    ax.plot(t, result[20], label='Curtailment')
+    ax.set_title(f'Power node — {title}')
+    ax.set_xlabel('Time [h]')
+    ax.set_ylabel('Output [kW]')
+    ax.legend()
+plt.tight_layout()
+plt.savefig('results/power_node_comparison.png', bbox_inches='tight')
+plt.close()
+
+# Gas node comparison
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+for ax, result, title in zip(axes,
+                              [with_wh, no_wh],
+                              ['With Waste Heat', 'Without Waste Heat']):
+    ax.plot(t, result[8], label='Gas boiler')
+    ax.plot(t, result[9], label='Natural gas grid')
+    ax.set_title(f'Gas node — {title}')
+    ax.set_xlabel('Time [h]')
+    ax.set_ylabel('Output [kW]')
+    ax.legend()
+plt.tight_layout()
+plt.savefig('results/gas_node_comparison.png', bbox_inches='tight')
+plt.close()
+#new=======================
+
+print('Cost savings due to waste heat: ', str(no_wh[0]), str(with_wh[0]), ' CHF')
+print('CO2 abatement due to waste heat: ', str(no_wh[1]), str(with_wh[1]), ' kg')
+print('Change in gas boiler capacity due to waste heat: ', str(no_wh[2]), str(with_wh[2]), ' KW')
+print('Change in ground-source heat pump capacity due to waste heat: ', str(no_wh[3]), str(with_wh[3]), ' KW')
+print('Change in photovoltaic capacity due to waste heat: ', str(no_wh[4]), str(with_wh[4]), ' m2')
+print('Change in wind turbine capacity due to waste heat: ', str(no_wh[5]), str(with_wh[5]), ' kW')
+print('Change in thermal storage capacity due to waste heat: ', str(no_wh[6]), str(with_wh[6]), ' kWh')
+print('Change in battery capacity due to waste heat: ', str(no_wh[7]), str(with_wh[7]), ' kWh')
+
+
+
+
 
 # Output objective function value
 # ================================
@@ -342,7 +414,7 @@ print('The capacity of the battery is: ', str(np.round(Cap_bat.value)), ' kWh')
 # =================================================
 
 # Power
-t = np.arange(0, Horizon)
+
 plt.figure()
 plt.plot(t, elec_demand[:Horizon], label='Load')
 #plt.plot(t, P_out_elec_chp.value, label='CHP')
@@ -378,6 +450,7 @@ plt.savefig('results/fig2.png', bbox_inches='tight')
 plt.show()
 
 # Gas
+t = np.arange(0, Horizon)
 plt.figure()
 #plt.plot(t, P_in_chp.value, label='CHP')
 plt.plot(t, P_in_gb.value, label='Gas boiler')
@@ -388,6 +461,7 @@ plt.ylabel('Output [kW]')
 plt.title('Gas node')
 plt.tight_layout()
 plt.savefig('results/fig3.png', bbox_inches='tight')
-plt.show()"""
+plt.show()
 
 # End
+"""
