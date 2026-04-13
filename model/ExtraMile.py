@@ -27,7 +27,7 @@ ccs_eff = 0.9 # CCS efficiency [%]
 heat_intensity = 0.855 # Heat input per unit CO2 captured [kWh/kg] (Source: https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf)
 elec_intensity = 0.129 # Electricity input per unit CO2 captured [kWh/kg] (Source: https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf)
 
-co2_intensity_g = 0.128 # grid emissions intensity [kg/kWh]
+co2_intensity_g = 0 # grid emissions intensity [kg/kWh]
 co2_intensity_h = 0.198 # heating emissions intensity [kg/kWh]
 
 ccs = cp.Variable(Horizon) # Carbon Capture [kg CO2]
