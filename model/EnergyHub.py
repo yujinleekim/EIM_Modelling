@@ -300,10 +300,16 @@ def optimize_heat(wh_factor):
 
     # Select the desired objective
     # ----------------------------
-    #objective = cost
+    objective = cost
     #objective = co2
+    
+    #co2_price = 0.12  # CHF/kg CO₂ (Swiss carbon tax)
+    #objective = cost + co2_price * co2
+
+    """
     alpha = 1e-4  
     objective = co2 + alpha * Cap_gb * cost_gb
+    """
 
     prob = cp.Problem(cp.Minimize(objective), constraints)
     # Optimize the design of the energy system
@@ -313,14 +319,15 @@ def optimize_heat(wh_factor):
     prob.solve(solver='CLARABEL')
 
     return [cost.value, np.round(co2.value), np.round(Cap_gb.value, 1),
-        np.round(Cap_gshp.value), np.round(Cap_pv.value),
-        np.round(Cap_wind.value), np.round(Cap_ts.value),
-        np.round(Cap_bat.value),
-        P_in_gb.value, Imp_gas.value,
-        P_in_gshp.value, P_out_pv.value, P_out_wind.value,
-        Imp_elec.value, Q_out_bat.value, Q_in_bat.value,
-        waste_heat_np.value, P_out_gb.value,
-        heat_demand[:Horizon], elec_demand[:Horizon], Curtail.value]
+    np.round(Cap_gshp.value), np.round(Cap_pv.value),
+    np.round(Cap_wind.value), np.round(Cap_ts.value),
+    np.round(Cap_bat.value),
+    P_in_gb.value, Imp_gas.value,          # [8][9]
+    P_in_gshp.value, P_out_pv.value, P_out_wind.value,  # [10][11][12]
+    Imp_elec.value, Q_out_bat.value, Q_in_bat.value,    # [13][14][15]
+    waste_heat_np.value, P_out_gb.value,   # [16][17]
+    heat_demand[:Horizon], elec_demand[:Horizon], Curtail.value,  # [18][19][20]
+    P_out_gshp.value, Q_out_ts.value, Q_in_ts.value]   # [21][22][23]
 
 no_wh = optimize_heat(0)
 with_wh = optimize_heat(1)
@@ -331,10 +338,14 @@ t = np.arange(0, 8760)
 # Heat node comparison
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 for ax, result, title in zip(axes,
-                              [with_wh, no_wh],
-                              ['With Waste Heat', 'Without Waste Heat']):
+                              [no_wh, with_wh],
+                              ['Without Waste Heat', 'With Waste Heat']):
+    ax.plot(t, result[18], label='Load')
     ax.plot(t, result[16], label='Cement Plant Waste Heat')
+    ax.plot(t, result[21], label='GSHP')
     ax.plot(t, result[17], label='Gas boiler')
+    ax.plot(t, result[22], label='Storage tank out')
+    ax.plot(t, -result[23], label='Storage tank in')
     ax.set_title(f'Heat node — {title}')
     ax.set_xlabel('Time [h]')
     ax.set_ylabel('Output [kW]')
@@ -346,14 +357,12 @@ plt.close()
 # Power node comparison
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 for ax, result, title in zip(axes,
-                              [with_wh, no_wh],
-                              ['With Waste Heat', 'Without Waste Heat']):
-    
+                              [no_wh, with_wh],
+                              ['Without Waste Heat', 'With Waste Heat']):
     ax.plot(t, result[19], label='Load')
     ax.plot(t, -result[10], label='GSHP')
     ax.plot(t, result[11], label='PV')
     ax.plot(t, result[12], label='Wind')
-    ax.plot(t, result[13], label='Electricity grid')
     ax.plot(t, result[13], label='Electricity grid')
     ax.plot(t, result[14], label='Battery out')
     ax.plot(t, -result[15], label='Battery in')
@@ -369,8 +378,8 @@ plt.close()
 # Gas node comparison
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 for ax, result, title in zip(axes,
-                              [with_wh, no_wh],
-                              ['With Waste Heat', 'Without Waste Heat']):
+                              [no_wh, with_wh],
+                              ['Without Waste Heat', 'With Waste Heat']):
     ax.plot(t, result[8], label='Gas boiler')
     ax.plot(t, result[9], label='Natural gas grid')
     ax.set_title(f'Gas node — {title}')
