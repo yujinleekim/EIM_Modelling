@@ -300,16 +300,17 @@ def optimize_heat(wh_factor):
 
     # Select the desired objective
     # ----------------------------
-    objective = cost
+    #objective = cost
     #objective = co2
-    
-    #co2_price = 0.12  # CHF/kg CO₂ (Swiss carbon tax)
-    #objective = cost + co2_price * co2
-
     """
+    co2_price = 0.12  # CHF/kg CO₂ (Swiss carbon tax)
+    objective = cost + co2_price * co2
+    """
+
+    
     alpha = 1e-4  
     objective = co2 + alpha * Cap_gb * cost_gb
-    """
+    
 
     prob = cp.Problem(cp.Minimize(objective), constraints)
     # Optimize the design of the energy system
