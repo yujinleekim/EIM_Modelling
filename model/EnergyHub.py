@@ -10,10 +10,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-
 import cvxpy as cp
-
-
 
 # Energy demands
 # ===============
@@ -285,9 +282,9 @@ def optimize_heat(wh_factor):
     Op = cp.Variable(25)
     op_con = []
     for y in np.arange(0, 25):
-         op_con = op_con + [Op[y] == cp.sum(Imp_gas * price_gas * (np.power(1 + esc_gas, y - 1))) + cp.sum(
-             Imp_elec * price_elec * (np.power(1 + esc_elec, y - 1)))] #- cp.sum(
-  #          Exp_elec * exp_price_elec * (np.power(1 + esc_elec_exp, y - 1)))]
+         op_con = op_con + [Op[y] == cp.sum(Imp_gas * price_gas * (np.power(1 + esc_gas, y - 1))) 
+                            + cp.sum(Imp_elec * price_elec * (np.power(1 + esc_elec, y - 1)))] 
+                            #- cp.sum(Exp_elec * exp_price_elec * (np.power(1 + esc_elec_exp, y - 1)))] # no export electricity 
 
     cost = Inv + cp.sum(Op / np.power((1 + d), np.arange(1, 26)))
     co2 = 25 * cp.sum(Imp_gas * co2_gas + Imp_elec * co2_elec)
@@ -298,18 +295,19 @@ def optimize_heat(wh_factor):
     # Start the optimization
     # =======================
 
-    # Select the desired objective
-    # ----------------------------
-    #objective = cost
-    #objective = co2
-    """
-    co2_price = 0.12  # CHF/kg CO₂ (Swiss carbon tax)
-    objective = cost + co2_price * co2
-    """
-
+    # Select the desired scenario comparison by uncommenting
+    #=========================================================
     
-    alpha = 1e-4  
-    objective = co2 + alpha * Cap_gb * cost_gb
+    #Scenario 1 & 2: Cost Optimization without Carbon tax Comparison(without and with waste heat)
+    objective = cost
+    
+    #Scenario 3 & 4: Carbon Optimization without Carbon tax Comparison(without and with waste heat)
+    #alpha = 1e-4  
+    #objective = co2 + alpha * Cap_gb * cost_gb
+    
+    #Scenario 5 & 6: Cost Optimization with Carbon tax Comparison(without and with waste heat)
+    #co2_price = 0.12  # CHF/kg CO₂ (Swiss carbon tax)
+    #objective = cost + co2_price * co2
     
 
     prob = cp.Problem(cp.Minimize(objective), constraints)
@@ -390,8 +388,20 @@ for ax, result, title in zip(axes,
 plt.tight_layout()
 plt.savefig('results/gas_node_comparison.png', bbox_inches='tight')
 plt.close()
-#new=======================
 
+print(f"{'':45} {'Without WH':>20} {'With WH':>20}")
+print("-" * 87)
+print(f"{'Total Cost [CHF]':45} {float(np.array(no_wh[0]).flatten()[0]):>20,.0f} {float(np.array(with_wh[0]).flatten()[0]):>20,.0f}")
+print(f"{'CO2 [kg]':45} {float(np.array(no_wh[1]).flatten()[0]):>20,.0f} {float(np.array(with_wh[1]).flatten()[0]):>20,.0f}")
+print(f"{'Gas Boiler Capacity [kW]':45} {float(np.array(no_wh[2]).flatten()[0]):>20,.1f} {float(np.array(with_wh[2]).flatten()[0]):>20,.1f}")
+print(f"{'GSHP Capacity [kW]':45} {float(np.array(no_wh[3]).flatten()[0]):>20,.0f} {float(np.array(with_wh[3]).flatten()[0]):>20,.0f}")
+print(f"{'PV Capacity [m2]':45} {float(np.array(no_wh[4]).flatten()[0]):>20,.0f} {float(np.array(with_wh[4]).flatten()[0]):>20,.0f}")
+print(f"{'Wind Capacity [kW]':45} {float(np.array(no_wh[5]).flatten()[0]):>20,.0f} {float(np.array(with_wh[5]).flatten()[0]):>20,.0f}")
+print(f"{'Thermal Storage Capacity [kWh]':45} {float(np.array(no_wh[6]).flatten()[0]):>20,.0f} {float(np.array(with_wh[6]).flatten()[0]):>20,.0f}")
+print(f"{'Battery Capacity [kWh]':45} {float(np.array(no_wh[7]).flatten()[0]):>20,.0f} {float(np.array(with_wh[7]).flatten()[0]):>20,.0f}")
+
+
+"""
 print('Cost savings due to waste heat: ', str(no_wh[0]), str(with_wh[0]), ' CHF')
 print('CO2 abatement due to waste heat: ', str(no_wh[1]), str(with_wh[1]), ' kg')
 print('Change in gas boiler capacity due to waste heat: ', str(no_wh[2]), str(with_wh[2]), ' KW')
@@ -401,13 +411,9 @@ print('Change in wind turbine capacity due to waste heat: ', str(no_wh[5]), str(
 print('Change in thermal storage capacity due to waste heat: ', str(no_wh[6]), str(with_wh[6]), ' kWh')
 print('Change in battery capacity due to waste heat: ', str(no_wh[7]), str(with_wh[7]), ' kWh')
 
-
-
-
-
 # Output objective function value
 # ================================
-"""print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
+print('The value of the total system cost is equal to: ', str(cost.value), ' CHF, EUR, USD')
 print('The value of the total system emissions is equal to: ', str(co2.value), ' kg CO_2')
 
 # Output optimal energy system design
