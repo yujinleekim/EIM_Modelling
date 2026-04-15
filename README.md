@@ -21,8 +21,6 @@ A district heating network serving an urban neighborhood near the Siggenthal cem
 | Battery | `EnergyHub.py` | Electricity flexibility |
 | CCS | `ExtraMile.py` | CO₂ capture from cement plant flue gases |
 
-
-
 ## Requirements
 
 - Python 3.x
@@ -66,18 +64,35 @@ no_wh   = optimize_heat(0)  # MES design without waste heat
 with_wh = optimize_heat(1)  # MES design with full waste heat
 ```
 
-The script then prints the difference in cost, CO₂, and technology capacities between the two scenarios.
+The script prints a formatted comparison table of cost, CO₂, and technology capacities between the two scenarios.
 
-To switch between cost and CO₂ objectives, edit the following line inside the function:
+Three optimization scenarios are available. To switch between them, edit the objective section inside the function:
 
 ```python
-objective = cost   # Minimize total system cost (NPV over 25 years)
-# objective = co2  # Minimize total CO₂ emissions over 25 years
+# Scenario 1 & 2: Cost Optimization without Carbon Tax (default)
+objective = cost
+
+# Scenario 3 & 4: Carbon Optimization with investment cost penalty
+# alpha = 1e-4
+# objective = co2 + alpha * Cap_gb * cost_gb
+
+# Scenario 5 & 6: Cost Optimization with Carbon Tax (0.12 CHF/kg CO₂)
+# co2_price = 0.12
+# objective = cost + co2_price * co2
 ```
+
+> **Note on electricity export:** The model uses a `Curtail` variable instead of `Exp_elec` to handle surplus electricity generation. Curtailed electricity is simply discarded (not sold back to the grid), reflecting a conservative no-export assumption.
 
 ### ExtraMile.py
 
-Optimizes CCS deployment at the cement plant to minimize net CO₂ emissions, accounting for the energy penalty of CCS itself. The cement CO₂ profile is derived from the waste heat profile and auto-saved to `data/cement_emissions.csv`.
+Optimizes CCS deployment at the cement plant. 
+
+```python
+# Minimize CO₂ 
+objective = co2
+```
+
+The cement CO₂ profile is derived from the waste heat profile and auto-saved to `data/cement_emissions.csv`.
 
 ## Key Parameters
 
@@ -93,7 +108,8 @@ Optimizes CCS deployment at the cement plant to minimize net CO₂ emissions, ac
 | Feed-in tariff escalation | 4.15%/yr | [Swiss Federal Office of Energy](https://www.bfe.admin.ch/bfe/en/home/promotion/renewable-energy/feed-in-remuneration-at-cost.html) |
 | Discount rate | 4% | [Swiss Economics WACC report](https://swiss-economics.ch/project/items/wacc-f%C3%BCr-schweizer-stromnetze-und-erneuerbare-energien.html) |
 | Natural gas emission factor | 0.198 kgCO₂/kWh | Assignment appendix |
-| Electricity emission factor | 0 kgCO₂/kWh | Assignment appendix |
+| Electricity emission factor | 0 kgCO₂/kWh | 90% of Swiss electricity is hydro/nuclear |
+| Carbon tax (optional) | 0.12 CHF/kg CO₂ | Swiss carbon tax scenario |
 | Max PV area | 48.3 m² | Case study |
 | Max wind capacity | 37,200 kW | [Swiss Federal Office of Energy](https://www.bfe.admin.ch/bfe/en/home/supply/renewable-energy/wind-energy.html) |
 
@@ -106,22 +122,29 @@ Optimizes CCS deployment at the cement plant to minimize net CO₂ emissions, ac
 | Heat intensity | 0.855 kWh/kg CO₂ | [BAFU — Decarbonizing Cement](https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf) |
 | Electricity intensity | 0.129 kWh/kg CO₂ | [BAFU — Decarbonizing Cement](https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf) |
 | Cement plant total CO₂ | 450,000 t/yr | [Global Cement / Holcim](https://www.globalcement.com/news/18185-holcim-to-invest-us-278m-in-swiss-cement-plants) |
-| Grid emission factor | 0.128 kgCO₂/kWh | [BAFU — Decarbonizing Cement](https://www.bafu.admin.ch/dam/it/sd-web/PG4gu60Tb5qq/decarbonizing-cement.pdf) |
+| Grid emission factor | 0 kgCO₂/kWh | Swiss grid assumption |
 | Heating emission factor | 0.198 kgCO₂/kWh | Assignment appendix |
 
 ## Outputs
 
 ### EnergyHub.py
-Prints cost savings, CO₂ abatement, and technology capacity changes between the with-waste-heat and without-waste-heat scenarios.
 
-> Note: figure generation is currently commented out. Uncomment the plotting block at the bottom of `EnergyHub.py` to save `fig1.png`, `fig2.png`, `fig3.png` to `results/`.
+Prints a formatted comparison table of cost, CO₂, and technology capacities for the without-waste-heat and with-waste-heat scenarios. Saves the following figures to `results/`:
+
+| File | Description |
+|---|---|
+| `heat_node_comparison.png` | Heat supply breakdown (Load, GSHP, Waste Heat, Gas Boiler, Storage) — Without WH vs With WH |
+| `power_node_comparison.png` | Power supply breakdown (GSHP demand, PV, Wind, Grid, Battery, Curtailment) — Without WH vs With WH |
+| `gas_node_comparison.png` | Gas boiler and natural gas grid import — Without WH vs With WH |
 
 ### ExtraMile.py
-Prints total CCS cost, net CO₂ emissions, and percentage of CO₂ abated. Displays:
-- Bar chart: cement plant emissions with vs. without CCS
-- Time series: electricity and heat consumed by CCS over the year
 
-> To save figures instead of displaying them, replace `plt.show()` with `plt.savefig('results/<filename>.png')` and `plt.close()`.
+Prints total CCS cost, net CO₂ emissions, and percentage of CO₂ abated. Saves the following figures to `results/`:
+
+| File | Description |
+|---|---|
+| `ccs_emissions.png` | Bar chart: cement plant emissions with vs. without CCS |
+| `ccs_energy.png` | Time series: electricity and heat consumed by CCS over the year |
 
 ## Project Structure
 
@@ -135,16 +158,17 @@ EIM_MODELLING/
 │   ├── Ground Irradiation and PV output.csv
 │   ├── Enercon E126 7500 Wind generation and wind speed.csv
 │   ├── siggenthal_waste_heat_profile.csv
-│   ├── Cement_plant_waste_heat_profile_calculati...
 │   └── cement_emissions.csv              # auto-generated by ExtraMile.py
 ├── documentation/
 │   ├── EIM_Assignment_Session3_Energy_modelli...
 │   ├── Energy_Hub_Documentation.pdf
 │   └── Proposal.pdf
 ├── results/                              # figures saved here after run
-│   ├── fig1.png
-│   ├── fig2.png
-│   └── fig3.png
+│   ├── heat_node_comparison.png
+│   ├── power_node_comparison.png
+│   ├── gas_node_comparison.png
+│   ├── ccs_emissions.png
+│   └── ccs_energy.png
 ├── .gitignore
 └── README.md
 ```

@@ -9,6 +9,7 @@ waste_heat = pd.read_csv('data/siggenthal_waste_heat_profile.csv',
                             header=None)
 
 Horizon = 8760 
+
 ## CCS
 # ========================
 cost_ab = 0.157 # Abatement cost CCS [CHF/kg]
@@ -60,7 +61,9 @@ plt.figure()
 plt.bar(['Without CCS', 'With CCS'],[cement_total_co2,co2.value])
 plt.ylabel("Emissions [kg CO_2]")
 plt.title("Cement Plant Emissions")
-plt.show()
+plt.tight_layout()
+plt.savefig('results/ccs_emissions.png', bbox_inches='tight')
+plt.close()
 
 plt.figure()
 plt.plot(np.arange(0, Horizon),E_in_ccs.value, label = 'Electricity')
@@ -68,4 +71,6 @@ plt.plot(np.arange(0, Horizon),H_in_ccs.value, label = 'Heat')
 plt.xlabel('Time/Hours')
 plt.ylabel('Energy used for CCS (kWh)')
 plt.legend()
-plt.show()
+plt.tight_layout()
+plt.savefig('results/ccs_energy.png', bbox_inches='tight')
+plt.close()
